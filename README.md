@@ -60,20 +60,15 @@ sh run.sh
 
 ## Continuous Integration
 
-The project uses GitHub actions to perform continuous integration. The workflow is defined in the `.github/workflows folder
-
 ### Build
 
-As part of the pipelines associated with this project is a build stage, Which builds the docker images for the backend and frontend. The build stage is defined in the `Build.yml` file. It also performs static analysis on the code using the following tools:
+The [Build workflow](.github/workflows/Build.yml) runs on pull requests to `main` and pushes to `main`. A GitHub-hosted ARM64 runner builds both services once with Docker Compose. It checks the frontend, reads the mock fan speed from `/RPM` and posts a 50% duty cycle to `/DutyCycle`. The job prints service logs on failure and always removes the stack.
 
-- shellcheck
-- hadolint
-
-This allows both dockerfiles to be validated and tested. This stage also tests the run scripts for both backend and frontend.
+CI sets `MOCK=mock` and uses a [Compose override](.github/compose.ci.yaml) to disable privileged access and automatic restarts. No Raspberry Pi is required.
 
 ### MegaLinter
 
-The [MegaLinter workflow](.github/workflows/mega-linter.yaml) checks pushes and pull requests to `main`. The [configuration](.mega-linter.yaml) enables Ruff for Python linting and formatting, Stylelint, ESLint, HTMLHint, ShellCheck, Actionlint, markdownlint and yamllint.
+The [MegaLinter workflow](.github/workflows/mega-linter.yaml) checks pushes and pull requests to `main`. The [configuration](.mega-linter.yaml) enables Ruff for Python linting and formatting, Stylelint, ESLint, HTMLHint, ShellCheck, Hadolint, Actionlint, markdownlint and yamllint.
 
 ## Useful Links
 

@@ -1,0 +1,7 @@
+---
+services:
+  back-end:
+    privileged: false
+    restart: "no"
+  front-end:
+    restart: "no"

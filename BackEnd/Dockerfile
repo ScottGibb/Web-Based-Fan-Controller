@@ -8,9 +8,8 @@ WORKDIR /app
 
 RUN apt-get update -y && \
     apt-get install -y --no-install-recommends \
-        python3 \
-        ca-certificates \
-        curl && \
+        "python3=3.13.*" \
+        "curl=8.*" && \
     curl -fsSL -o /tmp/liblgpio1.deb \
         https://archive.raspberrypi.com/debian/pool/main/l/lg-gpio/liblgpio1_0.2.2-1~rpt1+trixie_arm64.deb && \
     curl -fsSL -o /tmp/python3-lgpio.deb \
