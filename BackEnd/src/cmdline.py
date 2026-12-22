@@ -1,4 +1,5 @@
-""" Command line interface for the fan controller. """
+"""Command line interface for the fan controller."""
+
 from fan_controller import FanController
 
 

@@ -1,6 +1,5 @@
 """Fan Controller Class."""
 
-import time
 import lgpio
 
 

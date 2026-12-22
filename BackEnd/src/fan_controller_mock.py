@@ -1,10 +1,10 @@
 """A mock class for the FanController class."""
+
 import random
 
 
-class FanControllerMock():
-    """A mock class for the FanController class.
-    """
+class FanControllerMock:
+    """A mock class for the FanController class."""
 
     def __init__(self):
         """
