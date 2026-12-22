@@ -1,0 +1,58 @@
+---
+name: Dependabot Auto Merge
+
+"on":
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  auto-merge:
+    if: >-
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.commits == 1 &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify Dependabot commit and read update metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+
+      - name: Request rebase after required checks
+        if: >-
+          steps.metadata.outputs.package-ecosystem == 'github_actions' ||
+          (contains(fromJSON('["uv", "docker", "docker_compose"]'), steps.metadata.outputs.package-ecosystem) &&
+           contains(fromJSON('["version-update:semver-minor", "version-update:semver-patch"]'),
+                    steps.metadata.outputs.update-type))
+        env:
+          GH_TOKEN: ${{ secrets.dependabot }}
+          PR_ID: ${{ github.event.pull_request.node_id }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::notice::Configure the dependabot secret for Dependabot to request auto-merge."
+            exit 0
+          fi
+
+          settings=$(gh api "repos/$GITHUB_REPOSITORY")
+          branch=$(gh api "repos/$GITHUB_REPOSITORY/branches/main")
+          if ! jq -e '.allow_auto_merge and .allow_rebase_merge' <<< "$settings" >/dev/null ||
+             ! jq -e '.protected and (.protection.required_status_checks.checks | length > 0)' <<< "$branch" >/dev/null;
+          then
+            echo "::notice::Skipping until auto-merge, rebase and required checks on main are enabled."
+            exit 0
+          fi
+
+          # Only enqueue the verified head. Never approve or merge directly.
+          # shellcheck disable=SC2016 # GraphQL variables are bound by gh.
+          gh api graphql -f id="$PR_ID" -f sha="$HEAD_SHA" -f query='
+            mutation($id: ID!, $sha: GitObjectID!) {
+              enablePullRequestAutoMerge(input: {
+                pullRequestId: $id, expectedHeadOid: $sha, mergeMethod: REBASE
+              }) { pullRequest { number } }
+            }'
