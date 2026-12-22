@@ -73,7 +73,7 @@ This allows both dockerfiles to be validated and tested. This stage also tests t
 
 ### MegaLinter
 
-The [MegaLinter workflow](.github/workflows/mega-linter.yaml) checks pushes and pull requests to `main`. The [configuration](.mega-linter.yaml) enables Pylint, Stylelint, ESLint, HTMLHint, ShellCheck, Actionlint, markdownlint and yamllint.
+The [MegaLinter workflow](.github/workflows/mega-linter.yaml) checks pushes and pull requests to `main`. The [configuration](.mega-linter.yaml) enables Ruff for Python linting and formatting, Stylelint, ESLint, HTMLHint, ShellCheck, Actionlint, markdownlint and yamllint.
 
 ## Useful Links
 

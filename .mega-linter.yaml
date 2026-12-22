@@ -9,7 +9,8 @@ ENABLE_LINTERS:
   - HTML_HTMLHINT
   - JAVASCRIPT_ES
   - MARKDOWN_MARKDOWNLINT
-  - PYTHON_PYLINT
+  - PYTHON_RUFF
+  - PYTHON_RUFF_FORMAT
   - YAML_YAMLLINT
 
 SHOW_ELAPSED_TIME: true
@@ -31,6 +32,4 @@ MARKDOWN_MARKDOWNLINT_PRE_COMMANDS:
     continue_if_failed: false
 
 YAML_YAMLLINT_CONFIG_FILE: .yamllint.yml
-# Preserve the previous threshold for runners without Raspberry Pi libraries.
-PYTHON_PYLINT_ARGUMENTS:
-  - "--fail-under=4"
+PYTHON_DEFAULT_STYLE: ruff

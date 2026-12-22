@@ -1,4 +1,5 @@
-""" Flask App"""
+"""Flask App"""
+
 import sys
 
 from flask import Flask, request, jsonify
@@ -13,9 +14,9 @@ CORS(app)
 FAN_CONTROLLER = None
 
 
-@app.route('/')
+@app.route("/")
 def index():
-    """ Index Page route
+    """Index Page route
 
     Returns:
         str: HTML content for the index page
@@ -23,43 +24,41 @@ def index():
     return "Fan Controller BackEnd"
 
 
-@app.route('/RPM', methods=['GET'])
+@app.route("/RPM", methods=["GET"])
 def get_rpm():
-    """ Get RPM route
+    """Get RPM route
 
     Returns:
         dict: JSON object containing the current RPM of the fan
     """
     try:
         rpm = FAN_CONTROLLER.rpm
-        return jsonify({'RPM': rpm})
+        return jsonify({"RPM": rpm})
     except Exception as exception:
-        return jsonify({'error': str(exception)})
+        return jsonify({"error": str(exception)})
 
 
-@app.route('/DutyCycle', methods=['POST'])
+@app.route("/DutyCycle", methods=["POST"])
 def set_duty_cycle():
-    """ Set Duty Cycle Endpoint
+    """Set Duty Cycle Endpoint
 
     Returns:
         dict: JSON object with success status and error message if applicable
     """
     try:
         data = request.get_json()
-        duty_cycle = data['DutyCycle']
+        duty_cycle = data["DutyCycle"]
         FAN_CONTROLLER.duty_cycle = int(duty_cycle)
         print("Received Duty Cycle: " + str(duty_cycle))
         print(data)
-        return jsonify({'success': True})
+        return jsonify({"success": True})
 
     except Exception as exception:
-        return jsonify(
-            {'success': False},
-            {'error': str(exception)}), 500
+        return jsonify({"success": False}, {"error": str(exception)}), 500
 
 
 def run_app(host="0.0.0.0", port=5000):
-    """ Runs the Flask app
+    """Runs the Flask app
 
     Args:
         host (str): The hostname for the Flask app
@@ -68,7 +67,7 @@ def run_app(host="0.0.0.0", port=5000):
     app.run(host=host, port=port)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     print("Script Arguments:")
     for var in sys.argv:
         print(var)
@@ -80,7 +79,7 @@ if __name__ == '__main__':
         FAN_CONTROLLER = FanController(37, 35)
         run_app(IP_ADDRESS, PORT)
     elif len(sys.argv) == 2:
-        if 'mock' in sys.argv:
+        if "mock" in sys.argv:
             print("Using Mock Fan Controller")
             FAN_CONTROLLER = FanControllerMock()
             run_app()
