@@ -1,11 +1,11 @@
 # Web Based Fan Controller
 
-[![Static Analysis](https://github.com/ScottGibb/Web-Based-Fan-Controller/actions/workflows/Static%20Analysis.yml/badge.svg)](https://github.com/ScottGibb/Web-Based-Fan-Controller/actions/workflows/Static%20Analysis.yml)
+[![MegaLinter](https://github.com/ScottGibb/Web-Based-Fan-Controller/actions/workflows/mega-linter.yaml/badge.svg?branch=main)](https://github.com/ScottGibb/Web-Based-Fan-Controller/actions/workflows/mega-linter.yaml)
 [![Build](https://github.com/ScottGibb/Web-Based-Fan-Controller/actions/workflows/Build.yml/badge.svg?branch=main)](https://github.com/ScottGibb/Web-Based-Fan-Controller/actions/workflows/Build.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
 <center>
-<img src ="docs/Languages_And_Tools.png">
+<img src="docs/Languages_And_Tools.png" alt="Project tools include Python, Flask, HTML, CSS, JavaScript, NGINX, Docker, Docker Compose and GitHub Actions.">
 </center>
 
 ## Summary
@@ -17,7 +17,7 @@ This project contains a very simple web based application for controlling a Fan.
 The architecture of the system is as follows:
 
 <center>
-<img src ="docs/System-Architecture.png">
+<img src="docs/System-Architecture.png" alt="A browser on the local network connects to NGINX and Flask containers on a Raspberry Pi. The Pi controls fan speed with a PWM signal and reads fan RPM through GPIO.">
 </center>
 
 ## Installation
@@ -71,16 +71,9 @@ As part of the pipelines associated with this project is a build stage, Which bu
 
 This allows both dockerfiles to be validated and tested. This stage also tests the run scripts for both backend and frontend.
 
-### Static Analysis
+### MegaLinter
 
-The static analysis stage is defined in the `Static Analysis.yml` file. It performs static analysis on the code using the following tools:
-
-- pylint
-- cslint
-- eslint
-- htmllint
-
-This allows all the code associated with this project to be properly verified and kept up to certain standards.
+The [MegaLinter workflow](.github/workflows/mega-linter.yaml) checks pushes and pull requests to `main`. The [configuration](.mega-linter.yaml) enables Pylint, Stylelint, ESLint, HTMLHint, ShellCheck, Actionlint, markdownlint and yamllint.
 
 ## Useful Links
 
