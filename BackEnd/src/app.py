@@ -1,12 +1,12 @@
 """Flask App"""
 
+import os
 import sys
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
 from fan_controller_mock import FanControllerMock
-from fan_controller import FanController
 
 
 app = Flask(__name__)
@@ -68,22 +68,19 @@ def run_app(host="0.0.0.0", port=5000):
 
 
 if __name__ == "__main__":
-    print("Script Arguments:")
-    for var in sys.argv:
-        print(var)
+    args = sys.argv[1:]
+    if not args and os.getenv("MOCK"):
+        args = [os.environ["MOCK"]]
 
-    if len(sys.argv) == 3:
-        print("Server arguments provided")
-        IP_ADDRESS = sys.argv[1]
-        PORT = sys.argv[2]
-        FAN_CONTROLLER = FanController(37, 35)
-        run_app(IP_ADDRESS, PORT)
-    elif len(sys.argv) == 2:
-        if "mock" in sys.argv:
-            print("Using Mock Fan Controller")
-            FAN_CONTROLLER = FanControllerMock()
-            run_app()
-    else:
-        print("Using Default Arguments")
-        FAN_CONTROLLER = FanController(37, 35)
+    if args == ["mock"]:
+        print("Using Mock Fan Controller")
+        FAN_CONTROLLER = FanControllerMock()
         run_app()
+    elif len(args) in (0, 2):
+        # Only the Raspberry Pi needs the system lgpio bindings.
+        from fan_controller import FanController
+
+        FAN_CONTROLLER = FanController(37, 35)
+        run_app(*args)
+    else:
+        raise SystemExit("Usage: app.py [mock | HOST PORT]")

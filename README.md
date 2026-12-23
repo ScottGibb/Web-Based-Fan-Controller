@@ -24,35 +24,45 @@ The architecture of the system is as follows:
 
 ### Update Pins
 
-Firstly, navigate to the `PythonWebApp/BackEnd/src` directory and open the `app.py` file. In this file you will need to update the constructor of FanController to the pins you have connected the fan to. The pin number should be the BCM pin number.
+Firstly, navigate to the `BackEnd/src` directory and open the `app.py` file. In this file you will need to update the constructor of FanController to the pins you have connected the fan to. The pin number should be the BCM pin number.
 
 Once this is completed, save the file and close it.
 
-### Build Docker Images through Docker Compose
+### Run the backend with uv
 
-Next, navigate to the `PythonWebApp` directory and run the following command:
-
-```bash
-docker-compose up -d --build
-```
-
-If you want to build the mock version of the backend, run the following command instead:
+From `BackEnd`, run the mock API on port 5000 without GPIO hardware. uv installs the versions in `uv.lock` and rejects an outdated lockfile.
 
 ```bash
-docker-compose up -d --build -e MOCK="mock"
+uv run --locked src/app.py mock
 ```
 
-After this the docker image will be built and the containers will be started. The web app should now be accessible at `http://server-ip:5001`.
+After changing dependencies in `pyproject.toml`, run `uv lock` and commit both files. The ARM64 Docker image installs the Raspberry Pi GPIO bindings separately.
+
+### Build and run with Docker Compose
+
+From the repository root on a 64-bit Raspberry Pi, start both services with GPIO access:
+
+```bash
+docker compose up -d --build
+```
+
+For a mock run on ARM64 without privileged access, use the same override as CI:
+
+```bash
+MOCK=mock docker compose -f docker-compose.yml -f .github/compose.ci.yaml up -d --build
+```
+
+Open `http://server-ip:5001` for the frontend. The backend is published on port 5002.
 
 ### Build and run Docker Images Manually
 
-Alternatively, you can build the docker images manually. To do this, navigate to the `PythonWebApp/BackEnd` directory and run the following command:
+Alternatively, you can build the docker images manually. To do this, navigate to the `BackEnd` directory and run the following command:
 
 ```bash
 sh run.sh
 ```
 
-The same can be done for the frontend by navigating to the `PythonWebApp/FrontEnd` directory and running the following command:
+The same can be done for the frontend by navigating to the `FrontEnd` directory and running the following command:
 
 ```bash
 sh run.sh
