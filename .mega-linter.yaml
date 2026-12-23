@@ -32,5 +32,4 @@ MARKDOWN_MARKDOWNLINT_PRE_COMMANDS:
     cwd: workspace
     continue_if_failed: false
 
-YAML_YAMLLINT_CONFIG_FILE: .yamllint.yml
 PYTHON_DEFAULT_STYLE: ruff
