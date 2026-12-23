@@ -2,12 +2,10 @@
 
 ## [1.1.0](https://github.com/ScottGibb/Web-Based-Fan-Controller/compare/v1.0.0...v1.1.0) (2026-12-23)
 
-
 ### Features
 
 * attempt to fix on latest Pi 4 64 bit OS ([c9b2bad](https://github.com/ScottGibb/Web-Based-Fan-Controller/commit/c9b2badc9548c9ff2e57cbeb632a3fea1ee4eb12))
 * fully migrate to differenet gpio library ([2b16910](https://github.com/ScottGibb/Web-Based-Fan-Controller/commit/2b169103be912eb29b7ab35ccd2efb53a9884597))
-
 
 ### Bug Fixes
 
