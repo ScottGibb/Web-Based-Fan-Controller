@@ -46,6 +46,8 @@ uv run --locked src/app.py mock
 
 Open `http://localhost:5000/docs` (port 5002 with Compose) to try the API. Use `GET /RPM` to read the measured fan speed and `GET /DutyCycle` to read the last commanded percentage. `PUT /DutyCycle` accepts an integer from 0 to 100 and returns the new setting.
 
+The backend logs its release and Git revision on startup. `GET /Version`
+returns this metadata as JSON.
 Container builds embed only the generated JSON, not the private library or Git history.
 
 After changing dependencies in `pyproject.toml`, run `uv lock` and commit both files. The ARM64 Docker image installs the Raspberry Pi GPIO bindings separately.

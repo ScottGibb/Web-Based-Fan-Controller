@@ -6,19 +6,20 @@ from collections.abc import Callable
 from contextlib import asynccontextmanager
 
 import uvicorn
+from fan_controller_mock import FanControllerMock
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
-
-from fan_controller_mock import FanControllerMock
 from schemas import (
     DutyCycleRequest,
     DutyCycleResponse,
     RPMResponse,
     SetDutyCycleResponse,
     TemperatureResponse,
+    VersionResponse,
 )
 from temperature import TemperatureUnavailable, read_temperature
+from version_metadata import read_version
 
 
 def create_app(controller, temperature_reader: Callable[[], float]):
@@ -34,7 +35,11 @@ def create_app(controller, temperature_reader: Callable[[], float]):
             if close is not None:
                 close()
 
-    app = FastAPI(title="Fan Controller API", lifespan=lifespan)
+    metadata = VersionResponse(**read_version())
+    print(metadata.model_dump_json(), flush=True)
+    app = FastAPI(
+        title="Fan Controller API", version=metadata.version, lifespan=lifespan
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
@@ -46,6 +51,11 @@ def create_app(controller, temperature_reader: Callable[[], float]):
     def index():
         """Return the backend status message."""
         return "Fan Controller BackEnd"
+
+    @app.get("/Version")
+    def get_version() -> VersionResponse:
+        """Return metadata captured for this backend build."""
+        return metadata
 
     @app.get("/RPM")
     def get_rpm() -> RPMResponse:
