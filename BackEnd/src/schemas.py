@@ -44,3 +44,13 @@ class TemperatureResponse(BaseModel):
     """Current DS18B20 reading in degrees Celsius."""
 
     TemperatureC: float
+
+
+class VersionResponse(BaseModel):
+    """Backend application release and Git revision."""
+
+    version: str
+    description: str
+    commit_hash: str
+    date: str
+    author: str

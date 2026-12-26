@@ -57,6 +57,9 @@ jobs:
           # The existing web client still sends POST.
           curl -fsS --max-time 5 --json '{"DutyCycle": "25"}' "$duty_url" |
             jq -e '.success == true and .DutyCycle == 25'
+          sha=$(git rev-parse HEAD)
+          curl -fsS --max-time 5 http://localhost:5002/Version |
+            jq -e --arg sha "$sha" '.commit_hash == $sha'
           curl -fsS --max-time 5 http://localhost:5002/docs | grep -F 'SwaggerUIBundle'
           curl -fsS --max-time 5 http://localhost:5002/openapi.json |
             jq -e '.paths["/RPM"].get and .paths["/DutyCycle"].get and .paths["/DutyCycle"].put'
