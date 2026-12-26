@@ -1,13 +1,22 @@
 import { readFileSync } from "node:fs";
 import { expect, type Response, test } from "@playwright/test";
 
+import type { DutyCycleResponse, VersionResponse } from "../src/api";
+
 const frontendUrl = process.env.FRONTEND_URL ?? "http://localhost:5001/";
 
-function isDutyResponse(response: Response, value: number) {
+function isDutyResponse(response: Response, value: number): boolean {
+	if (
+		!response.url().endsWith("/DutyCycle") ||
+		response.request().method() !== "PUT"
+	)
+		return false;
+	const payload: unknown = response.request().postDataJSON();
 	return (
-		response.url().endsWith("/DutyCycle") &&
-		response.request().method() === "PUT" &&
-		response.request().postDataJSON().DutyCycle === value
+		typeof payload === "object" &&
+		payload !== null &&
+		"DutyCycle" in payload &&
+		payload.DutyCycle === value
 	);
 }
 
@@ -20,11 +29,11 @@ test("renders the dashboard and sends real commands to the mock API", async ({
 			response.request().method() === "GET",
 	);
 	await page.goto(frontendUrl);
-	const initial = (await (await readback).json()).DutyCycle;
+	const initial: DutyCycleResponse = await (await readback).json();
 	await expect(
 		page.getByRole("heading", { name: "Fan Controller" }),
 	).toBeVisible();
-	await expect(page.getByRole("slider")).toHaveValue(String(initial));
+	await expect(page.getByRole("slider")).toHaveValue(String(initial.DutyCycle));
 	await expect(page.getByText("API connected")).toBeVisible();
 	await expect(page.getByTestId("rpm-reading")).toHaveText(/\d+(?:\.\d+)?RPM/);
 	await expect(page.getByTestId("temperature-reading")).toHaveText("23.5°C");
@@ -214,9 +223,18 @@ test("settings shows both versions and Git revisions and handles backend failure
 		configuredRevision && /^[a-f0-9]{40}$/i.test(configuredRevision)
 			? configuredRevision
 			: undefined;
-	const frontendVersion = JSON.parse(
+	const manifest: unknown = JSON.parse(
 		readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-	).version;
+	);
+	if (
+		typeof manifest !== "object" ||
+		manifest === null ||
+		!("version" in manifest) ||
+		typeof manifest.version !== "string"
+	) {
+		throw new Error("Expected a versioned frontend manifest");
+	}
+	const frontendVersion = manifest.version;
 	await page.goto(frontendUrl);
 	await page.route("**/Version", (route) =>
 		route.fulfill({
@@ -254,7 +272,7 @@ test("settings shows both versions and Git revisions and handles backend failure
 			response.request().method() === "GET",
 	);
 	await page.getByRole("button", { name: "Settings & info" }).click();
-	const metadata = await (await versionResponse).json();
+	const metadata: VersionResponse = await (await versionResponse).json();
 	await expect(dialog.getByTestId("frontend-revision")).toHaveText(
 		frontendRevision?.slice(0, 12) ?? "Unavailable",
 	);

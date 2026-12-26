@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { version as frontendVersion } from "../package.json";
-import { readVersion, type VersionResponse } from "./api";
+import { version as frontendVersion } from "../../package.json";
+import { readVersion, type VersionResponse } from "../api";
 
 const configuredRevision = import.meta.env.VITE_GIT_REVISION;
 const frontendRevision =
@@ -21,6 +21,35 @@ function SettingsIcon() {
 			<path d="M12 11v5" strokeLinecap="round" />
 			<circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none" />
 		</svg>
+	);
+}
+
+interface VersionRowProps {
+	label: string;
+	value: string;
+	testId: string;
+	title?: string;
+	announce?: boolean;
+}
+
+function VersionRow({
+	label,
+	value,
+	testId,
+	title,
+	announce,
+}: VersionRowProps) {
+	return (
+		<div className="version-row">
+			<dt>{label}</dt>
+			<dd
+				data-testid={testId}
+				title={title}
+				aria-live={announce ? "polite" : undefined}
+			>
+				{value}
+			</dd>
+		</div>
 	);
 }
 
@@ -94,36 +123,36 @@ export default function SettingsDialog() {
 					</button>
 				</div>
 				<dl className="version-list">
-					<div className="version-row">
-						<dt>Frontend version</dt>
-						<dd data-testid="frontend-version">{frontendVersion}</dd>
-					</div>
-					<div className="version-row">
-						<dt>Frontend Git revision</dt>
-						<dd
-							data-testid="frontend-revision"
-							title={frontendRevision ?? undefined}
-						>
-							{frontendRevision?.slice(0, 12) ?? "Unavailable"}
-						</dd>
-					</div>
-					<div className="version-row">
-						<dt>Backend version</dt>
-						<dd aria-live="polite" data-testid="backend-version">
-							{status === "ready" && backend
+					<VersionRow
+						label="Frontend version"
+						value={frontendVersion}
+						testId="frontend-version"
+					/>
+					<VersionRow
+						label="Frontend Git revision"
+						value={frontendRevision?.slice(0, 12) ?? "Unavailable"}
+						title={frontendRevision ?? undefined}
+						testId="frontend-revision"
+					/>
+					<VersionRow
+						label="Backend version"
+						value={
+							status === "ready" && backend
 								? backend.version
 								: status === "loading"
 									? "Loading…"
-									: "Unavailable"}
-						</dd>
-					</div>
+									: "Unavailable"
+						}
+						testId="backend-version"
+						announce
+					/>
 					{backend && (
-						<div className="version-row">
-							<dt>Backend Git revision</dt>
-							<dd data-testid="backend-revision" title={backend.commit_hash}>
-								{backend.commit_hash.slice(0, 12)}
-							</dd>
-						</div>
+						<VersionRow
+							label="Backend Git revision"
+							value={backend.commit_hash.slice(0, 12)}
+							title={backend.commit_hash}
+							testId="backend-revision"
+						/>
 					)}
 				</dl>
 				<p className="settings-note">
