@@ -77,7 +77,9 @@ The [MegaLinter workflow](.github/workflows/mega-linter.yaml) checks pushes and 
 ## Releases
 
 Release Please manages independent backend (`backend-vX.Y.Z`) and frontend
-(`frontend-vX.Y.Z`) releases.
+(`frontend-vX.Y.Z`) releases. Download the matching Docker archive from
+GitHub Releases and import it with `docker load -i <archive.tar.gz>`
+(backend ARM64; frontend ARM64/AMD64).
 
 ## Useful Links
 
