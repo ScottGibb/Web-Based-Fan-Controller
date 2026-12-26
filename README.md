@@ -12,6 +12,12 @@
 
 A TypeScript React dashboard built with Bun and Vite shows RPM, temperature, duty cycle and frontend/backend versions via a FastAPI backend. NGINX serves the frontend; Docker Compose runs both services on a Raspberry Pi.
 
+## Dashboard
+
+![Desktop fan dashboard with RPM and temperature history](docs/react-dashboard-desktop.png)
+
+[Mobile view](docs/react-dashboard-mobile.png) · [Settings and version information](docs/react-dashboard-settings.png)
+
 ## Architecture
 
 The architecture of the system is as follows:
