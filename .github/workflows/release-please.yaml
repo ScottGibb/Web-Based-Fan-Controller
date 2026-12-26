@@ -7,16 +7,77 @@ on:
       - main
 
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+  contents: read
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      images: ${{ steps.images.outputs.matrix }}
     steps:
       - uses: googleapis/release-please-action@v5
+        id: release
         with:
           token: ${{ secrets.MY_RELEASE_PLEASE_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      - name: Select released Docker images
+        id: images
+        env:
+          BACKEND_TAG: ${{ steps.release.outputs['BackEnd--tag_name'] }}
+          BACKEND_SHA: ${{ steps.release.outputs['BackEnd--sha'] }}
+          FRONTEND_TAG: ${{ steps.release.outputs['FrontEnd--tag_name'] }}
+          FRONTEND_SHA: ${{ steps.release.outputs['FrontEnd--sha'] }}
+        run: |
+          matrix=$(jq -cn '[
+            {component:"backend", path:"BackEnd", arch:"arm64",
+             tag:env.BACKEND_TAG, sha:env.BACKEND_SHA},
+            {component:"frontend", path:"FrontEnd", arch:"arm64",
+             tag:env.FRONTEND_TAG, sha:env.FRONTEND_SHA},
+            {component:"frontend", path:"FrontEnd", arch:"amd64",
+             tag:env.FRONTEND_TAG, sha:env.FRONTEND_SHA}
+          ] | map(select(.tag != ""))
+            | if any(.[]; .sha == "") then error("Missing release SHA") else . end')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  docker:
+    needs: release-please
+    if: needs.release-please.outputs.images != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.release-please.outputs.images) }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.sha }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Build and attach Docker image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.tag }}
+          SHA: ${{ matrix.sha }}
+          COMPONENT: ${{ matrix.component }}
+          CONTEXT: ${{ matrix.path }}
+          ARCH: ${{ matrix.arch }}
+        shell: bash
+        run: |
+          version="${TAG#*-v}"
+          image="web-based-fan-controller-$COMPONENT:$version"
+          archive="web-based-fan-controller-$COMPONENT-$version-linux-$ARCH.tar.gz"
+          docker build --platform "linux/$ARCH" \
+            --label "org.opencontainers.image.version=$version" \
+            --label "org.opencontainers.image.revision=$SHA" \
+            --tag "$image" "$CONTEXT"
+          docker save "$image" | gzip > "$archive"
+          gh release upload "$TAG" "$archive" --clobber
