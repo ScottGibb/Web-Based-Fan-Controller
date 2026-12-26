@@ -17,7 +17,7 @@ This project contains a very simple web based application for controlling a Fan.
 The architecture of the system is as follows:
 
 <center>
-<img src="docs/System-Architecture.png" alt="A browser on the local network connects to NGINX and FastAPI containers on a Raspberry Pi. The Pi controls fan speed with a PWM signal and reads fan RPM through GPIO.">
+<img src="docs/System-Architecture.png" alt="A browser on the local network connects to NGINX and to FastAPI running on Uvicorn in separate containers on a Raspberry Pi. The Pi controls fan speed with PWM and reads fan RPM through GPIO.">
 </center>
 
 ## Installation
@@ -38,7 +38,7 @@ From `BackEnd`, run the mock API on port 5000 without GPIO hardware. uv installs
 uv run --locked src/app.py mock
 ```
 
-The API exposes interactive documentation at `http://localhost:5000/docs` (or port 5002 with Compose). It retains the `/RPM` and `/DutyCycle` endpoints and accepts integer duty cycles from 0 to 100.
+Open `http://localhost:5000/docs` (port 5002 with Compose) to try the API. Use `GET /RPM` to read the measured fan speed and `GET /DutyCycle` to read the last commanded percentage. `PUT /DutyCycle` accepts an integer from 0 to 100 and returns the new setting.
 
 After changing dependencies in `pyproject.toml`, run `uv lock` and commit both files. The ARM64 Docker image installs the Raspberry Pi GPIO bindings separately.
 
