@@ -6,7 +6,14 @@
   "packages": {
     "BackEnd": {
       "component": "backend",
-      "release-type": "python"
+      "release-type": "python",
+      "extra-files": [
+        {
+          "path": "uv.lock",
+          "type": "toml",
+          "jsonpath": "$.package[?(@.name.value=='web-based-fan-controller-backend')].version"
+        }
+      ]
     },
     "FrontEnd": {
       "component": "frontend",
