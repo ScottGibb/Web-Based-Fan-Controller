@@ -43,6 +43,14 @@ wheels = [
 ]
 
 [[package]]
+name = "commitment-info"
+version = "0.2.0"
+source = { directory = "vendor/commitment-info" }
+
+[package.metadata]
+requires-dist = [{ name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2" }]
+
+[[package]]
 name = "fastapi"
 version = "0.168.5"
 source = { registry = "https://pypi.org/simple" }
@@ -251,9 +259,17 @@ dependencies = [
     { name = "uvicorn" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "commitment-info" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "uvicorn", specifier = ">=0.34" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "commitment-info", directory = "vendor/commitment-info" }]
