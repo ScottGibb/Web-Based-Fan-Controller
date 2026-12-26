@@ -22,6 +22,8 @@ The architecture of the system is as follows:
 
 ## Installation
 
+Run `nix develop` for the pinned Python, uv, Bun and Docker CLI tools.
+
 ### Update Pins
 
 Firstly, navigate to the `BackEnd/src` directory and open the `app.py` file. In this file you will need to update the constructor of FanController to the pins you have connected the fan to. The pin number should be the BCM pin number.
