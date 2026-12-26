@@ -24,9 +24,8 @@ OUTPUT_DETAIL: detailed
 # Use HTMLHint's defaults to allow the existing underscore IDs and head scripts.
 HTML_HTMLHINT_CONFIG_FILE: LINTER_DEFAULT
 MARKDOWN_MARKDOWNLINT_CONFIG_FILE: .markdownlint.json
-# Release Please owns the historical root and component changelogs.
+# Release Please owns the component changelogs.
 MARKDOWN_FILTER_REGEX_EXCLUDE:
-  - '^CHANGELOG\.md$'
   - '^BackEnd/CHANGELOG\.md$'
   - '^FrontEnd/CHANGELOG\.md$'
 
