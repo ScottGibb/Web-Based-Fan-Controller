@@ -35,11 +35,11 @@ jobs:
           FRONTEND_SHA: ${{ steps.release.outputs['FrontEnd--sha'] }}
         run: |
           matrix=$(jq -cn '[
-            {component:"backend", path:"BackEnd", arch:"arm64",
+            {component:"backend", path:"BackEnd", context:".", arch:"arm64",
              tag:env.BACKEND_TAG, sha:env.BACKEND_SHA},
-            {component:"frontend", path:"FrontEnd", arch:"arm64",
+            {component:"frontend", path:"FrontEnd", context:"FrontEnd", arch:"arm64",
              tag:env.FRONTEND_TAG, sha:env.FRONTEND_SHA},
-            {component:"frontend", path:"FrontEnd", arch:"amd64",
+            {component:"frontend", path:"FrontEnd", context:"FrontEnd", arch:"amd64",
              tag:env.FRONTEND_TAG, sha:env.FRONTEND_SHA}
           ] | map(select(.tag != ""))
             | if any(.[]; .sha == "") then error("Missing release SHA") else . end')
@@ -70,22 +70,17 @@ jobs:
           TAG: ${{ matrix.tag }}
           SHA: ${{ matrix.sha }}
           COMPONENT: ${{ matrix.component }}
-          CONTEXT: ${{ matrix.path }}
+          CONTEXT: ${{ matrix.context }}
+          DOCKERFILE: ${{ matrix.path }}/Dockerfile
+          VITE_GIT_REVISION: ${{ matrix.sha }}
           ARCH: ${{ matrix.arch }}
         shell: bash
         run: |
           version="${TAG#*-v}"
           image="web-based-fan-controller-$COMPONENT:$version"
           archive="web-based-fan-controller-$COMPONENT-$version-linux-$ARCH.tar.gz"
-          dockerfile="$CONTEXT/Dockerfile"
-          build_args=()
-          if [ "$COMPONENT" = backend ]; then
-            CONTEXT=.
-          else
-            build_args+=(--build-arg "FRONTEND_GIT_REVISION=$SHA")
-          fi
-          docker build --platform "linux/$ARCH" --file "$dockerfile" \
-            "${build_args[@]}" \
+          docker build --platform "linux/$ARCH" --file "$DOCKERFILE" \
+            ${{ matrix.component == 'frontend' && '--build-arg VITE_GIT_REVISION' || '' }} \
             --label "org.opencontainers.image.version=$version" \
             --label "org.opencontainers.image.revision=$SHA" \
             --tag "$image" "$CONTEXT"

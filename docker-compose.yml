@@ -19,7 +19,7 @@ services:
     build:
       context: ./FrontEnd
       args:
-        FRONTEND_GIT_REVISION: ${FRONTEND_GIT_REVISION:-}
+        VITE_GIT_REVISION: ${VITE_GIT_REVISION:-}
     container_name: front-end
     ports:
       - "5001:80"

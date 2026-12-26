@@ -67,13 +67,13 @@ From the repository root of a Git clone with the submodule initialised,
 start both services on a 64-bit Raspberry Pi with GPIO access:
 
 ```bash
-FRONTEND_GIT_REVISION="$(git rev-parse HEAD)" docker compose up -d --build
+VITE_GIT_REVISION="$(git rev-parse HEAD)" docker compose up -d --build
 ```
 
 For a mock run on ARM64 without privileged access, use the same override as CI:
 
 ```bash
-FRONTEND_GIT_REVISION="$(git rev-parse HEAD)" MOCK=mock \
+VITE_GIT_REVISION="$(git rev-parse HEAD)" MOCK=mock \
   docker compose -f docker-compose.yml -f .github/compose.ci.yaml up -d --build
 ```
 
@@ -85,16 +85,16 @@ From `FrontEnd` with the local mock backend running:
 
 ```bash
 bun install --frozen-lockfile
-VITE_FAN_API_URL=http://localhost:5000 bun run dev -- --port 5001
+VITE_GIT_REVISION="$(git rev-parse HEAD)" VITE_FAN_API_URL=http://localhost:5000 \
+  bun run dev -- --port 5001
 ```
 
 Use `bun run typecheck` to check TypeScript and `bun run build` for the production bundle. The optional `VITE_FAN_API_URL` Docker build argument overrides the default API base URL when services run on different hosts.
 
-**Settings & info** shows each component's version and Git revision. Vite reads
-the frontend commit when the development server starts or the bundle is built.
-Docker builds take the full commit SHA through the `FRONTEND_GIT_REVISION`
-build argument. If the revision is missing or invalid, the dialog shows
-`Unavailable`. The backend reports its own revision through `GET /Version`.
+**Settings & info** shows each component's version and Git revision. Vite embeds the optional `VITE_GIT_REVISION` environment variable at build time.
+CI and release builds pass the exact checkout SHA; if no valid revision is
+provided, the dialog shows `Unavailable`. The backend reports its own revision
+through `GET /Version`.
 
 ## Continuous Integration
 

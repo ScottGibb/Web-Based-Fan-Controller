@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { expect, type Response, test } from "@playwright/test";
 
@@ -210,9 +209,11 @@ test("a missing temperature sensor does not interrupt RPM or fan controls", asyn
 test("settings shows both versions and Git revisions and handles backend failure", async ({
 	page,
 }) => {
-	const frontendRevision = execFileSync("git", ["rev-parse", "HEAD"], {
-		encoding: "utf8",
-	}).trim();
+	const configuredRevision = process.env.VITE_GIT_REVISION;
+	const frontendRevision =
+		configuredRevision && /^[a-f0-9]{40}$/i.test(configuredRevision)
+			? configuredRevision
+			: undefined;
 	const frontendVersion = JSON.parse(
 		readFileSync(new URL("../package.json", import.meta.url), "utf8"),
 	).version;
@@ -231,12 +232,18 @@ test("settings shows both versions and Git revisions and handles backend failure
 	);
 	await expect(dialog.getByTestId("backend-version")).toHaveText("Unavailable");
 	await expect(dialog.getByTestId("frontend-revision")).toHaveText(
-		frontendRevision.slice(0, 12),
+		frontendRevision?.slice(0, 12) ?? "Unavailable",
 	);
-	await expect(dialog.getByTestId("frontend-revision")).toHaveAttribute(
-		"title",
-		frontendRevision,
-	);
+	if (frontendRevision) {
+		await expect(dialog.getByTestId("frontend-revision")).toHaveAttribute(
+			"title",
+			frontendRevision,
+		);
+	} else {
+		await expect(dialog.getByTestId("frontend-revision")).not.toHaveAttribute(
+			"title",
+		);
+	}
 	await page.keyboard.press("Escape");
 	await expect(dialog).not.toBeVisible();
 
@@ -249,7 +256,7 @@ test("settings shows both versions and Git revisions and handles backend failure
 	await page.getByRole("button", { name: "Settings & info" }).click();
 	const metadata = await (await versionResponse).json();
 	await expect(dialog.getByTestId("frontend-revision")).toHaveText(
-		frontendRevision.slice(0, 12),
+		frontendRevision?.slice(0, 12) ?? "Unavailable",
 	);
 	await expect(dialog.getByTestId("backend-version")).toHaveText(
 		metadata.version,
