@@ -4,11 +4,13 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, field_validator
 
+DutyCyclePercent = Annotated[int, Field(ge=0, le=100)]
+
 
 class DutyCycleRequest(BaseModel):
     """Requested fan duty cycle, in percent."""
 
-    DutyCycle: Annotated[int, Field(ge=0, le=100)]
+    DutyCycle: DutyCyclePercent
 
     @field_validator("DutyCycle", mode="before")
     @classmethod
@@ -20,13 +22,19 @@ class DutyCycleRequest(BaseModel):
         return value
 
 
+class DutyCycleResponse(BaseModel):
+    """Current PWM duty cycle, in percent."""
+
+    DutyCycle: DutyCyclePercent
+
+
+class SetDutyCycleResponse(DutyCycleResponse):
+    """Confirmation of a successful duty cycle change."""
+
+    success: bool
+
+
 class RPMResponse(BaseModel):
     """Measured fan speed."""
 
     RPM: int | float
-
-
-class DutyCycleResponse(BaseModel):
-    """Confirmation of a successful duty cycle change."""
-
-    success: bool

@@ -10,7 +10,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 
 from fan_controller_mock import FanControllerMock
-from schemas import DutyCycleRequest, DutyCycleResponse, RPMResponse
+from schemas import (
+    DutyCycleRequest,
+    DutyCycleResponse,
+    RPMResponse,
+    SetDutyCycleResponse,
+)
 
 
 def create_app(controller):
@@ -47,12 +52,21 @@ def create_app(controller):
         except Exception as exception:
             raise HTTPException(status_code=500, detail=str(exception)) from exception
 
-    @app.post("/DutyCycle")
-    def set_duty_cycle(data: DutyCycleRequest) -> DutyCycleResponse:
-        """Apply the requested duty cycle after validating it."""
+    @app.get("/DutyCycle")
+    def get_duty_cycle() -> DutyCycleResponse:
+        """Return the last duty cycle set by this controller, in percent."""
+        try:
+            return DutyCycleResponse(DutyCycle=controller.duty_cycle)
+        except Exception as exception:
+            raise HTTPException(status_code=500, detail=str(exception)) from exception
+
+    @app.put("/DutyCycle")
+    @app.post("/DutyCycle", include_in_schema=False)  # Existing web client.
+    def set_duty_cycle(data: DutyCycleRequest) -> SetDutyCycleResponse:
+        """Set the PWM duty cycle and return the accepted percentage."""
         try:
             controller.duty_cycle = data.DutyCycle
-            return DutyCycleResponse(success=True)
+            return SetDutyCycleResponse(success=True, DutyCycle=data.DutyCycle)
         except Exception as exception:
             raise HTTPException(status_code=500, detail=str(exception)) from exception
 
