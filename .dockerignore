@@ -1,0 +1,22 @@
+# Only Git data needed for the application snapshot; no credential-bearing config.
+.git/*
+!.git/HEAD
+!.git/index
+!.git/objects
+!.git/refs
+!.git/packed-refs
+!.git/shallow
+BackEnd/vendor/commitment-info/.git
+
+**/.venv
+**/.env*
+**/.ssh
+**/.netrc
+**/.pypirc
+**/*.pem
+**/*.key
+**/.ruff_cache
+**/__pycache__
+**/node_modules
+**/dist
+**/megalinter-reports

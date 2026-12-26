@@ -32,6 +32,12 @@ Once this is completed, save the file and close it.
 
 ### Run the backend with uv
 
+Initialise the private version-info submodule using an authorised checkout:
+
+```bash
+git submodule update --init --recursive
+```
+
 From `BackEnd`, run the mock API on port 5000 without GPIO hardware. uv installs the versions in `uv.lock` and rejects an outdated lockfile.
 
 ```bash
@@ -39,6 +45,8 @@ uv run --locked src/app.py mock
 ```
 
 Open `http://localhost:5000/docs` (port 5002 with Compose) to try the API. Use `GET /RPM` to read the measured fan speed and `GET /DutyCycle` to read the last commanded percentage. `PUT /DutyCycle` accepts an integer from 0 to 100 and returns the new setting.
+
+Container builds embed only the generated JSON, not the private library or Git history.
 
 After changing dependencies in `pyproject.toml`, run `uv lock` and commit both files. The ARM64 Docker image installs the Raspberry Pi GPIO bindings separately.
 
@@ -48,7 +56,8 @@ Enable 1-Wire on the Pi and connect one DS18B20. `GET /Temperature` returns the 
 
 ### Build and run with Docker Compose
 
-From the repository root on a 64-bit Raspberry Pi, start both services with GPIO access:
+From the repository root of a Git clone with the submodule initialised,
+start both services on a 64-bit Raspberry Pi with GPIO access:
 
 ```bash
 docker compose up -d --build
@@ -67,6 +76,9 @@ Open `http://server-ip:5001` for the frontend. The backend is published on port 
 ### Build
 
 The [Build workflow](.github/workflows/Build.yml) runs on pull requests to `main` and pushes to `main`. A GitHub-hosted ARM64 runner builds both services once with Docker Compose. It checks the frontend, reads the mock fan speed from `/RPM`, verifies numeric and string duty cycles and rejects invalid inputs. It also checks the OpenAPI schema and browser CORS preflight. The job prints service logs on failure and always removes the stack.
+
+Backend build/release CI requires a `PAT` Actions secret with read access
+to the private commitment-info repository.
 
 CI sets `MOCK=mock` and uses a [Compose override](.github/compose.ci.yaml) to disable privileged access and automatic restarts. No Raspberry Pi is required.
 

@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          token: ${{ secrets.PAT || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+          submodules: recursive
           persist-credentials: false
 
       - name: Verify mock configuration

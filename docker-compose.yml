@@ -5,7 +5,9 @@ x-project_name: "fan-controller-web-stack"
 services:
 
   back-end:
-    build: ./BackEnd
+    build:
+      context: .
+      dockerfile: BackEnd/Dockerfile
     container_name: back-end
     ports:
       - "5002:5000"

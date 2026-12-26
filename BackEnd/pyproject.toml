@@ -11,3 +11,9 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+dev = ["commitment-info"]
+
+[tool.uv.sources]
+commitment-info = { path = "vendor/commitment-info" }
