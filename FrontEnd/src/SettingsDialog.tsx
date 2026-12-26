@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { version as frontendVersion } from "../package.json";
 import { readVersion, type VersionResponse } from "./api";
 
-const frontendRevision: string | null = import.meta.env.FRONTEND_GIT_REVISION;
+const configuredRevision = import.meta.env.VITE_GIT_REVISION;
+const frontendRevision =
+	configuredRevision && /^[a-f0-9]{40}$/i.test(configuredRevision)
+		? configuredRevision
+		: null;
 
 function SettingsIcon() {
 	return (

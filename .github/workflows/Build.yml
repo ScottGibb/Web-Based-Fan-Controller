@@ -17,6 +17,7 @@ jobs:
     env:
       COMPOSE_FILE: docker-compose.yml:.github/compose.ci.yaml
       MOCK: mock
+      VITE_GIT_REVISION: ${{ github.sha }}
 
     steps:
       - uses: actions/checkout@v7
@@ -32,8 +33,6 @@ jobs:
             jq -e '.services["back-end"] | .environment.MOCK == "mock" and (.privileged | not)'
 
       - name: Build and start both services
-        env:
-          FRONTEND_GIT_REVISION: ${{ github.sha }}
         run: docker compose up --build --detach
 
       - name: Check frontend and mock fan API
