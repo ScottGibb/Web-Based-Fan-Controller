@@ -38,3 +38,9 @@ class RPMResponse(BaseModel):
     """Measured fan speed."""
 
     RPM: int | float
+
+
+class TemperatureResponse(BaseModel):
+    """Current DS18B20 reading in degrees Celsius."""
+
+    TemperatureC: float
