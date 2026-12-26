@@ -32,6 +32,8 @@ jobs:
             jq -e '.services["back-end"] | .environment.MOCK == "mock" and (.privileged | not)'
 
       - name: Build and start both services
+        env:
+          FRONTEND_GIT_REVISION: ${{ github.sha }}
         run: docker compose up --build --detach
 
       - name: Check frontend and mock fan API
@@ -69,6 +71,18 @@ jobs:
             -H 'Access-Control-Request-Headers: content-type' \
             "$duty_url" |
             grep -iF 'access-control-allow-origin: *'
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+
+      - name: Test the React dashboard in Chromium
+        working-directory: FrontEnd
+        run: |
+          bun install --frozen-lockfile
+          bun run typecheck
+          bunx playwright install --with-deps chromium
+          bun run test
 
       - name: Show service logs on failure
         if: failure()

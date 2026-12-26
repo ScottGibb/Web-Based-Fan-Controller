@@ -78,10 +78,14 @@ jobs:
           image="web-based-fan-controller-$COMPONENT:$version"
           archive="web-based-fan-controller-$COMPONENT-$version-linux-$ARCH.tar.gz"
           dockerfile="$CONTEXT/Dockerfile"
+          build_args=()
           if [ "$COMPONENT" = backend ]; then
             CONTEXT=.
+          else
+            build_args+=(--build-arg "FRONTEND_GIT_REVISION=$SHA")
           fi
           docker build --platform "linux/$ARCH" --file "$dockerfile" \
+            "${build_args[@]}" \
             --label "org.opencontainers.image.version=$version" \
             --label "org.opencontainers.image.revision=$SHA" \
             --tag "$image" "$CONTEXT"

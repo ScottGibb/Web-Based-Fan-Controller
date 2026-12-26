@@ -285,3 +285,9 @@ cython_debug/
 #.idea/#
 
 *.pyc
+
+# React frontend build and browser tests
+FrontEnd/node_modules/
+FrontEnd/dist/
+FrontEnd/playwright-report/
+FrontEnd/test-results/

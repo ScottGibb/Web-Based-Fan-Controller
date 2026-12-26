@@ -16,7 +16,10 @@ services:
     privileged: true # Required for GPIO access
     restart: unless-stopped
   front-end:
-    build: ./FrontEnd
+    build:
+      context: ./FrontEnd
+      args:
+        FRONTEND_GIT_REVISION: ${FRONTEND_GIT_REVISION:-}
     container_name: front-end
     ports:
       - "5001:80"
