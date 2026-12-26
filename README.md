@@ -74,6 +74,11 @@ CI sets `MOCK=mock` and uses a [Compose override](.github/compose.ci.yaml) to di
 
 The [MegaLinter workflow](.github/workflows/mega-linter.yaml) checks pushes and pull requests to `main`. The [configuration](.mega-linter.yaml) enables Ruff for Python linting and formatting, Stylelint, ESLint, HTMLHint, ShellCheck, Hadolint, Actionlint, markdownlint and yamllint.
 
+## Releases
+
+Release Please manages independent backend (`backend-vX.Y.Z`) and frontend
+(`frontend-vX.Y.Z`) releases.
+
 ## Useful Links
 
 - [FastAPI](https://fastapi.tiangolo.com/)

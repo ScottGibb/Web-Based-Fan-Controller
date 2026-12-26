@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "fb2a832bcdff8d6a1db18ecabeac878512dac4be",
+  "include-component-in-tag": true,
+  "separate-pull-requests": true,
+  "packages": {
+    "BackEnd": {
+      "component": "backend",
+      "release-type": "python"
+    },
+    "FrontEnd": {
+      "component": "frontend",
+      "release-type": "node"
+    }
+  }
+}
