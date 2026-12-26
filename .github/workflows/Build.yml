@@ -40,6 +40,24 @@ jobs:
             jq -e '.RPM | type == "number"'
           curl -fsS --max-time 5 --json '{"DutyCycle": 50}' http://localhost:5002/DutyCycle |
             jq -e '.success == true'
+          curl -fsS --max-time 5 --json '{"DutyCycle": "75"}' http://localhost:5002/DutyCycle |
+            jq -e '.success == true'
+          curl -fsS --max-time 5 --json '{"DutyCycle": 0}' http://localhost:5002/DutyCycle |
+            jq -e '.success == true'
+          curl -fsS --max-time 5 --json '{"DutyCycle": 100}' http://localhost:5002/DutyCycle |
+            jq -e '.success == true'
+          for payload in '{"DutyCycle": -1}' '{"DutyCycle": 101}' '{"DutyCycle": 50.5}' '{"DutyCycle": true}' '{}'; do
+            status=$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' --json "$payload" http://localhost:5002/DutyCycle)
+            test "$status" = 422
+          done
+          curl -fsS --max-time 5 http://localhost:5002/openapi.json |
+            jq -e '.paths["/RPM"].get and .paths["/DutyCycle"].post'
+          curl -fsS --max-time 5 -D - -o /dev/null -X OPTIONS \
+            -H 'Origin: http://localhost:5001' \
+            -H 'Access-Control-Request-Method: POST' \
+            -H 'Access-Control-Request-Headers: content-type' \
+            http://localhost:5002/DutyCycle |
+            grep -iF 'access-control-allow-origin: *'
 
       - name: Show service logs on failure
         if: failure()

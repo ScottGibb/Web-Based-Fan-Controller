@@ -5,19 +5,19 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
 <center>
-<img src="docs/Languages_And_Tools.png" alt="Project tools include Python, Flask, HTML, CSS, JavaScript, NGINX, Docker, Docker Compose and GitHub Actions.">
+<img src="docs/Languages_And_Tools.png" alt="Project tools include Python, FastAPI, HTML, CSS, JavaScript, NGINX, Docker, Docker Compose and GitHub Actions.">
 </center>
 
 ## Summary
 
-This project contains a very simple web based application for controlling a Fan. This was my first time creating a web app and as such is not the best app ever built. However it was done as an educational project to explore different aspects of web development. The project consists of both a backend and frontend component. The backend is written in Python and uses the Flask framework. The frontend is written in HTML and CSS and uses Bootstrap for styling. The backend and frontend are packaged together in a Docker compose file, the system is designed to run on a raspberry pi. However the frontend docker container can be moved to a seperate server if desired.
+This project contains a very simple web based application for controlling a Fan. This was my first time creating a web app and as such is not the best app ever built. However it was done as an educational project to explore different aspects of web development. The project consists of both a backend and frontend component. The backend is written in Python and uses the FastAPI framework. The frontend is written in HTML and CSS and uses Bootstrap for styling. The backend and frontend are packaged together in a Docker compose file, the system is designed to run on a raspberry pi. However the frontend docker container can be moved to a seperate server if desired.
 
 ## Architecture
 
 The architecture of the system is as follows:
 
 <center>
-<img src="docs/System-Architecture.png" alt="A browser on the local network connects to NGINX and Flask containers on a Raspberry Pi. The Pi controls fan speed with a PWM signal and reads fan RPM through GPIO.">
+<img src="docs/System-Architecture.png" alt="A browser on the local network connects to NGINX and FastAPI containers on a Raspberry Pi. The Pi controls fan speed with a PWM signal and reads fan RPM through GPIO.">
 </center>
 
 ## Installation
@@ -37,6 +37,8 @@ From `BackEnd`, run the mock API on port 5000 without GPIO hardware. uv installs
 ```bash
 uv run --locked src/app.py mock
 ```
+
+The API exposes interactive documentation at `http://localhost:5000/docs` (or port 5002 with Compose). It retains the `/RPM` and `/DutyCycle` endpoints and accepts integer duty cycles from 0 to 100.
 
 After changing dependencies in `pyproject.toml`, run `uv lock` and commit both files. The ARM64 Docker image installs the Raspberry Pi GPIO bindings separately.
 
@@ -74,7 +76,7 @@ sh run.sh
 
 ### Build
 
-The [Build workflow](.github/workflows/Build.yml) runs on pull requests to `main` and pushes to `main`. A GitHub-hosted ARM64 runner builds both services once with Docker Compose. It checks the frontend, reads the mock fan speed from `/RPM` and posts a 50% duty cycle to `/DutyCycle`. The job prints service logs on failure and always removes the stack.
+The [Build workflow](.github/workflows/Build.yml) runs on pull requests to `main` and pushes to `main`. A GitHub-hosted ARM64 runner builds both services once with Docker Compose. It checks the frontend, reads the mock fan speed from `/RPM`, verifies numeric and string duty cycles and rejects invalid inputs. It also checks the OpenAPI schema and browser CORS preflight. The job prints service logs on failure and always removes the stack.
 
 CI sets `MOCK=mock` and uses a [Compose override](.github/compose.ci.yaml) to disable privileged access and automatic restarts. No Raspberry Pi is required.
 
@@ -84,6 +86,6 @@ The [MegaLinter workflow](.github/workflows/mega-linter.yaml) checks pushes and 
 
 ## Useful Links
 
-- [Flask](https://flask.palletsprojects.com/en/2.0.x/)
+- [FastAPI](https://fastapi.tiangolo.com/)
 - [Bootstrap](https://getbootstrap.com/)
 - [Docker](https://www.docker.com/)

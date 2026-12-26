@@ -1,11 +1,12 @@
 [project]
 name = "web-based-fan-controller-backend"
 version = "0.1.0"
-description = "Flask backend for the web-based fan controller"
+description = "FastAPI backend for the web-based fan controller"
 requires-python = ">=3.13"
 dependencies = [
-    "flask>=3.1",
-    "flask-cors>=6.0",
+    "fastapi>=0.115",
+    "pydantic>=2.10",
+    "uvicorn>=0.34",
 ]
 
 [tool.uv]
