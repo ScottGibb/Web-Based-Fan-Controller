@@ -56,20 +56,6 @@ MOCK=mock docker compose -f docker-compose.yml -f .github/compose.ci.yaml up -d 
 
 Open `http://server-ip:5001` for the frontend. The backend is published on port 5002.
 
-### Build and run Docker Images Manually
-
-Alternatively, you can build the docker images manually. To do this, navigate to the `BackEnd` directory and run the following command:
-
-```bash
-sh run.sh
-```
-
-The same can be done for the frontend by navigating to the `FrontEnd` directory and running the following command:
-
-```bash
-sh run.sh
-```
-
 ## Continuous Integration
 
 ### Build
