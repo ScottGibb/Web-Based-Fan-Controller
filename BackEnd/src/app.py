@@ -3,42 +3,14 @@
 import os
 import sys
 from contextlib import asynccontextmanager
-from typing import Annotated
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel, Field, field_validator
 
 from fan_controller_mock import FanControllerMock
-
-
-class DutyCycleRequest(BaseModel):
-    """Requested fan duty cycle, in percent."""
-
-    DutyCycle: Annotated[int, Field(ge=0, le=100)]
-
-    @field_validator("DutyCycle", mode="before")
-    @classmethod
-    def reject_boolean(cls, value):
-        """Do not interpret a boolean as a duty cycle."""
-        if isinstance(value, bool):
-            # Pydantic converts ValueError, not TypeError, to a validation response.
-            raise ValueError("DutyCycle must be an integer percentage")  # noqa: TRY004
-        return value
-
-
-class RPMResponse(BaseModel):
-    """Measured fan speed."""
-
-    RPM: int | float
-
-
-class DutyCycleResponse(BaseModel):
-    """Confirmation of a successful duty cycle change."""
-
-    success: bool
+from schemas import DutyCycleRequest, DutyCycleResponse, RPMResponse
 
 
 def create_app(controller):
