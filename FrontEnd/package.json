@@ -1,0 +1,28 @@
+{
+  "name": "web-based-fan-controller-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "React frontend for the web-based fan controller",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --bun vite",
+    "build": "bun --bun vite build",
+    "preview": "bun --bun vite preview",
+    "test": "playwright test",
+    "typecheck": "bun --bun tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9",
+    "vite": "^7.3.8"
+  },
+  "packageManager": "bun@1.5.0"
+}

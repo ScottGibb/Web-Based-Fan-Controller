@@ -8,11 +8,24 @@ ENABLE_LINTERS:
   - CSS_STYLELINT
   - DOCKERFILE_HADOLINT
   - HTML_HTMLHINT
-  - JAVASCRIPT_ES
+  - TYPESCRIPT_BIOME
+  - TSX_BIOME
   - MARKDOWN_MARKDOWNLINT
   - PYTHON_RUFF
   - PYTHON_RUFF_FORMAT
   - YAML_YAMLLINT
+
+# Biome requires a config file to activate; generate its rules from here.
+PRE_COMMANDS:
+  - cwd: workspace
+    command: >-
+      set -o noclobber;
+      printf '%s\n' '{"files":{"includes":["FrontEnd/**/*.ts","FrontEnd/**/*.tsx"]}}' > biome.json
+    continue_if_failed: false
+POST_COMMANDS:
+  - cwd: workspace
+    command: rm -- biome.json
+    continue_if_failed: false
 
 SHOW_ELAPSED_TIME: true
 FILEIO_REPORTER: false

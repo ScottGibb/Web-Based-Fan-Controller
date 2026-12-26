@@ -5,12 +5,12 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
 <center>
-<img src="docs/Languages_And_Tools.png" alt="Project tools include Python, FastAPI, HTML, CSS, JavaScript, NGINX, Docker, Docker Compose and GitHub Actions.">
+<img src="docs/Languages_And_Tools.png" alt="Project tools include Python, FastAPI, React, Bun, NGINX, Docker, Docker Compose and GitHub Actions.">
 </center>
 
 ## Summary
 
-This project contains a very simple web based application for controlling a Fan. This was my first time creating a web app and as such is not the best app ever built. However it was done as an educational project to explore different aspects of web development. The project consists of both a backend and frontend component. The backend is written in Python and uses the FastAPI framework. The frontend is written in HTML and CSS and uses Bootstrap for styling. The backend and frontend are packaged together in a Docker compose file, the system is designed to run on a raspberry pi. However the frontend docker container can be moved to a seperate server if desired.
+A TypeScript React dashboard built with Bun and Vite shows RPM, temperature, duty cycle and frontend/backend versions via a FastAPI backend. NGINX serves the frontend; Docker Compose runs both services on a Raspberry Pi.
 
 ## Architecture
 
@@ -56,28 +56,51 @@ After changing dependencies in `pyproject.toml`, run `uv lock` and commit both f
 
 Enable 1-Wire on the Pi and connect one DS18B20. `GET /Temperature` returns the reading in degrees Celsius without changing fan speed. If the backend detects zero or multiple probes, or the reading fails validation, it returns HTTP 503. Mock mode returns `{"TemperatureC":23.5}`.
 
+The dashboard starts sampling RPM and temperature when you open the page.
+Both charts show the same rolling 60 seconds, with one poll per second.
+A slow or unavailable sensor leaves gaps in its own chart. Reloading starts
+both histories again.
+
 ### Build and run with Docker Compose
 
 From the repository root of a Git clone with the submodule initialised,
 start both services on a 64-bit Raspberry Pi with GPIO access:
 
 ```bash
-docker compose up -d --build
+FRONTEND_GIT_REVISION="$(git rev-parse HEAD)" docker compose up -d --build
 ```
 
 For a mock run on ARM64 without privileged access, use the same override as CI:
 
 ```bash
-MOCK=mock docker compose -f docker-compose.yml -f .github/compose.ci.yaml up -d --build
+FRONTEND_GIT_REVISION="$(git rev-parse HEAD)" MOCK=mock \
+  docker compose -f docker-compose.yml -f .github/compose.ci.yaml up -d --build
 ```
 
-Open `http://server-ip:5001` for the frontend. The backend is published on port 5002.
+Open `http://server-ip:5001` for the frontend. The backend is published on port 5002. The browser uses the frontend hostname and API port 5002 by default.
+
+### Frontend development
+
+From `FrontEnd` with the local mock backend running:
+
+```bash
+bun install --frozen-lockfile
+VITE_FAN_API_URL=http://localhost:5000 bun run dev -- --port 5001
+```
+
+Use `bun run typecheck` to check TypeScript and `bun run build` for the production bundle. The optional `VITE_FAN_API_URL` Docker build argument overrides the default API base URL when services run on different hosts.
+
+**Settings & info** shows each component's version and Git revision. Vite reads
+the frontend commit when the development server starts or the bundle is built.
+Docker builds take the full commit SHA through the `FRONTEND_GIT_REVISION`
+build argument. If the revision is missing or invalid, the dialog shows
+`Unavailable`. The backend reports its own revision through `GET /Version`.
 
 ## Continuous Integration
 
 ### Build
 
-The [Build workflow](.github/workflows/Build.yml) runs on pull requests to `main` and pushes to `main`. A GitHub-hosted ARM64 runner builds both services once with Docker Compose. It checks the frontend, reads the mock fan speed from `/RPM`, verifies numeric and string duty cycles and rejects invalid inputs. It also checks the OpenAPI schema and browser CORS preflight. The job prints service logs on failure and always removes the stack.
+The [Build workflow](.github/workflows/Build.yml) runs on pull requests to `main` and pushes to `main`. A GitHub-hosted ARM64 runner builds both services once with Docker Compose. It checks the frontend, reads the mock fan speed from `/RPM`, verifies numeric and string duty cycles and rejects invalid inputs. It also checks the OpenAPI schema and browser CORS preflight. The Chromium browser tests exercise the dashboard with the mock API. The job prints service logs on failure and always removes the stack.
 
 Backend build/release CI requires a `PAT` Actions secret with read access
 to the private commitment-info repository.
@@ -86,7 +109,7 @@ CI sets `MOCK=mock` and uses a [Compose override](.github/compose.ci.yaml) to di
 
 ### MegaLinter
 
-The [MegaLinter workflow](.github/workflows/mega-linter.yaml) checks pushes and pull requests to `main`. The [configuration](.mega-linter.yaml) enables Ruff for Python linting and formatting, Stylelint, ESLint, HTMLHint, ShellCheck, Hadolint, Actionlint, markdownlint and yamllint.
+The [MegaLinter workflow](.github/workflows/mega-linter.yaml) checks pushes and pull requests to `main`. The [configuration](.mega-linter.yaml) enables Ruff for Python linting and formatting, Stylelint, Biome for TypeScript/TSX, HTMLHint, ShellCheck, Hadolint, Actionlint, markdownlint and yamllint.
 
 ## Releases
 
@@ -98,5 +121,6 @@ GitHub Releases and import it with `docker load -i <archive.tar.gz>`
 ## Useful Links
 
 - [FastAPI](https://fastapi.tiangolo.com/)
-- [Bootstrap](https://getbootstrap.com/)
+- [React](https://react.dev/)
+- [Bun](https://bun.com/)
 - [Docker](https://www.docker.com/)
