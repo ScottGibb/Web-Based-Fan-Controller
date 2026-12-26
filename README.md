@@ -42,6 +42,10 @@ Open `http://localhost:5000/docs` (port 5002 with Compose) to try the API. Use `
 
 After changing dependencies in `pyproject.toml`, run `uv lock` and commit both files. The ARM64 Docker image installs the Raspberry Pi GPIO bindings separately.
 
+### DS18B20 temperature sensor
+
+Enable 1-Wire on the Pi and connect one DS18B20. `GET /Temperature` returns the reading in degrees Celsius without changing fan speed. If the backend detects zero or multiple probes, or the reading fails validation, it returns HTTP 503. Mock mode returns `{"TemperatureC":23.5}`.
+
 ### Build and run with Docker Compose
 
 From the repository root on a 64-bit Raspberry Pi, start both services with GPIO access:
